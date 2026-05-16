@@ -59,7 +59,7 @@ app.get('/', (req, res) => {
   const { sauces } = Sauce.list({ page: 1 });
 
   res.render('home', {
-    title: 'Hot Sauce Tracker',
+    title: 'La Mas Brava',
     sauces: sauces.slice(0, 6)
   });
 });
@@ -100,5 +100,5 @@ app.use((err, req, res, next) => {
 
 // --- Start server ---
 app.listen(PORT, () => {
-  console.log(`Hot Sauce Tracker running at http://localhost:${PORT}`);
+  console.log(`La Mas Brava running at http://localhost:${PORT}`);
 });
