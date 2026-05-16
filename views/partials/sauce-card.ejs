@@ -1,0 +1,29 @@
+<a href="/sauces/<%= sauce.id %>" class="sauce-card">
+  <div class="sauce-card-image">
+    <% if (sauce.image_url) { %>
+      <img src="<%= sauce.image_url %>" alt="<%= sauce.name %>">
+    <% } else { %>
+      <div class="sauce-placeholder">&#127798;</div>
+    <% } %>
+  </div>
+  <div class="sauce-card-body">
+    <h3><%= sauce.name %></h3>
+    <p class="sauce-brand"><%= sauce.brand %></p>
+    <div class="sauce-card-meta">
+      <% if (sauce.pepper_type) { %>
+        <span class="tag"><%= sauce.pepper_type %></span>
+      <% } %>
+      <% if (sauce.scoville_max) { %>
+        <span class="heat-badge">
+          &#128293; <%= sauce.scoville_min ? sauce.scoville_min.toLocaleString() + '–' : '' %><%= sauce.scoville_max.toLocaleString() %> SHU
+        </span>
+      <% } %>
+    </div>
+    <% if (sauce.avg_overall) { %>
+      <div class="sauce-card-rating">
+        <span class="stars"><%= '★'.repeat(Math.round(sauce.avg_overall)) %><%= '☆'.repeat(5 - Math.round(sauce.avg_overall)) %></span>
+        <span class="rating-text"><%= sauce.avg_overall %> (<%= sauce.review_count %>)</span>
+      </div>
+    <% } %>
+  </div>
+</a>

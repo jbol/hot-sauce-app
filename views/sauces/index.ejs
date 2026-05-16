@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Hot Sauce Tracker</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <h1>Browse Sauces</h1>
+
+    <!-- Search & Filter Bar -->
+    <form method="GET" action="/sauces" class="filter-bar">
+      <input type="text" name="search" placeholder="Search by name or brand..."
+             value="<%= filters.search || '' %>" class="filter-input">
+
+      <select name="pepper_type" class="filter-select">
+        <option value="">All Peppers</option>
+        <% pepperTypes.forEach(pt => { %>
+          <option value="<%= pt %>" <%= filters.pepper_type === pt ? 'selected' : '' %>><%= pt %></option>
+        <% }) %>
+      </select>
+
+      <select name="sort" class="filter-select">
+        <option value=""              <%= !filters.sort                  ? 'selected' : '' %>>Newest</option>
+        <option value="name"          <%= filters.sort === 'name'        ? 'selected' : '' %>>Name A&ndash;Z</option>
+        <option value="heat-asc"      <%= filters.sort === 'heat-asc'    ? 'selected' : '' %>>Heat: Low &rarr; High</option>
+        <option value="heat-desc"     <%= filters.sort === 'heat-desc'   ? 'selected' : '' %>>Heat: High &rarr; Low</option>
+        <option value="rating"        <%= filters.sort === 'rating'      ? 'selected' : '' %>>Top Rated</option>
+        <option value="most-reviewed" <%= filters.sort === 'most-reviewed'? 'selected' : '' %>>Most Reviewed</option>
+      </select>
+
+      <button type="submit" class="btn btn-secondary">Filter</button>
+
+      <% if (filters.search || filters.pepper_type || filters.sort) { %>
+        <a href="/sauces" class="btn-clear">Clear</a>
+      <% } %>
+    </form>
+
+    <% if (sauces.length === 0) { %>
+      <p class="empty-state">No sauces match your search. Try something else!</p>
+    <% } else { %>
+      <p class="result-count"><%= total %> sauce<%= total !== 1 ? 's' : '' %> found</p>
+      <div class="sauce-grid">
+        <% sauces.forEach(sauce => { %>
+          <%- include('../partials/sauce-card', { sauce }) %>
+        <% }) %>
+      </div>
+
+      <!-- Pagination -->
+      <% if (totalPages > 1) { %>
+        <nav class="pagination">
+          <% if (page > 1) { %>
+            <a href="/sauces?<%= filterQs %><%= filterQs ? '&' : '' %>page=<%= page - 1 %>" class="page-link">&larr; Prev</a>
+          <% } %>
+
+          <% for (let p = 1; p <= totalPages; p++) { %>
+            <% if (p === page) { %>
+              <span class="page-link page-current"><%= p %></span>
+            <% } else { %>
+              <a href="/sauces?<%= filterQs %><%= filterQs ? '&' : '' %>page=<%= p %>" class="page-link"><%= p %></a>
+            <% } %>
+          <% } %>
+
+          <% if (page < totalPages) { %>
+            <a href="/sauces?<%= filterQs %><%= filterQs ? '&' : '' %>page=<%= page + 1 %>" class="page-link">Next &rarr;</a>
+          <% } %>
+        </nav>
+      <% } %>
+    <% } %>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

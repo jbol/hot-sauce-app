@@ -1,0 +1,16 @@
+<header>
+  <nav>
+    <a href="/" class="logo">Hot Sauce Tracker</a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/sauces">Browse</a>
+      <% if (user) { %>
+        <a href="/sauces/new">+ Add Sauce</a>
+        <a href="/logout">Logout (<%= user.username %>)</a>
+      <% } else { %>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+      <% } %>
+    </div>
+  </nav>
+</header>
