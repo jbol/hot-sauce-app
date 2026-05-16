@@ -93,6 +93,7 @@
           <% } %>
 
           <form method="POST" action="/sauces/<%= sauce.id %>/reviews" class="review-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <div class="star-ratings-row">
               <div class="star-rating-group">
                 <label>Overall *</label>
@@ -143,6 +144,7 @@
               </button>
               <% if (existingReview) { %>
                 <form method="POST" action="/sauces/<%= sauce.id %>/reviews/delete" style="display:inline;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <button type="submit" class="btn btn-danger">Delete Review</button>
                 </form>
               <% } %>

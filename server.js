@@ -3,6 +3,9 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
+const crypto = require('crypto');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const { migrate } = require('./config/database');
 const { loadCurrentUser } = require('./middleware/auth');
 
@@ -17,6 +20,18 @@ const isProduction = process.env.NODE_ENV === 'production';
 if (isProduction) {
   app.set('trust proxy', 1);
 }
+
+// --- Security Headers (helmet) ---
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],  // needed for inline styles
+      imgSrc: ["'self'", "data:", "https:"],     // allow external sauce images
+      scriptSrc: ["'self'"]
+    }
+  }
+}));
 
 // --- Middleware ---
 app.use(express.urlencoded({ extended: true }));
@@ -38,8 +53,52 @@ app.use(session({
   }
 }));
 
+// --- CSRF Protection (session-based) ---
+app.use((req, res, next) => {
+  // Generate a token per session (reuse if already set)
+  if (!req.session.csrfToken) {
+    req.session.csrfToken = crypto.randomBytes(32).toString('hex');
+  }
+  // Make token available to all templates
+  res.locals.csrfToken = req.session.csrfToken;
+  next();
+});
+
+// Validate CSRF token on state-changing requests
+app.use((req, res, next) => {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    const token = req.body._csrf || req.headers['x-csrf-token'];
+    if (!token || token !== req.session.csrfToken) {
+      if (!res.locals.user) res.locals.user = null;
+      return res.status(403).render('error', {
+        title: 'Invalid Request',
+        message: 'Your form session expired. Please go back and try again.'
+      });
+    }
+  }
+  next();
+});
+
 // Make current user available to all templates
 app.use(loadCurrentUser);
+
+// --- Rate Limiting ---
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 15,                   // 15 attempts per window
+  message: 'Too many attempts. Please try again in 15 minutes.',
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+const generalLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 200,                  // 200 requests per 15 min
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+app.use(generalLimiter);
 
 // --- View engine ---
 app.set('view engine', 'ejs');
@@ -49,6 +108,10 @@ app.set('views', path.join(__dirname, 'views'));
 const authRoutes = require('./routes/auth');
 const sauceRoutes = require('./routes/sauces');
 const reviewRoutes = require('./routes/reviews');
+
+// Apply stricter rate limit to auth routes
+app.use('/login', authLimiter);
+app.use('/register', authLimiter);
 
 app.use('/', authRoutes);
 app.use('/', sauceRoutes);
@@ -74,6 +137,9 @@ app.use((req, res) => {
 
 // --- Global error handler ---
 app.use((err, req, res, next) => {
+  // Ensure user is defined for error page header
+  if (!res.locals.user) res.locals.user = null;
+
   console.error('Unhandled error:', err);
 
   // Multer file size error

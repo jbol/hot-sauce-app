@@ -4,7 +4,7 @@
     <div class="nav-links">
       <a href="/">Home</a>
       <a href="/sauces">Browse</a>
-      <% if (user) { %>
+      <% if (typeof user !== 'undefined' && user) { %>
         <a href="/sauces/new">+ Add Sauce</a>
         <a href="/logout">Logout (<%= user.username %>)</a>
       <% } else { %>

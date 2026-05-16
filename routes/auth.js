@@ -29,9 +29,12 @@ router.post('/register', validateRegistration, async (req, res) => {
 
     const user = await User.create({ username, email, password });
 
-    // Log them in immediately
-    req.session.userId = user.id;
-    res.redirect('/');
+    // Regenerate session to prevent fixation, then log in
+    req.session.regenerate((err) => {
+      if (err) console.error('Session regeneration error:', err);
+      req.session.userId = user.id;
+      req.session.save(() => res.redirect('/'));
+    });
   } catch (err) {
     // Handle unique constraint on username
     if (err.message && err.message.includes('UNIQUE constraint failed: users.username')) {
@@ -75,12 +78,15 @@ router.post('/login', validateLogin, async (req, res) => {
       });
     }
 
-    req.session.userId = user.id;
-
-    // Redirect to where they were trying to go, or home
+    // Preserve returnTo before regeneration
     const returnTo = req.session.returnTo || '/';
-    delete req.session.returnTo;
-    res.redirect(returnTo);
+
+    // Regenerate session to prevent fixation, then log in
+    req.session.regenerate((err) => {
+      if (err) console.error('Session regeneration error:', err);
+      req.session.userId = user.id;
+      req.session.save(() => res.redirect(returnTo));
+    });
   } catch (err) {
     console.error('Login error:', err);
     res.render('auth/login', {
