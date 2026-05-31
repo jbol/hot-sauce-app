@@ -41,7 +41,7 @@ const Sauce = {
         orderBy = 'ORDER BY review_count DESC';
         break;
       default:
-        orderBy = 'ORDER BY s.created_at DESC';
+        orderBy = 'ORDER BY s.scoville_max DESC NULLS LAST, s.name ASC';
     }
 
     // Count total
